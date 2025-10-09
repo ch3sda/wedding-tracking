@@ -1,0 +1,2 @@
+php artisan db:seed --class=Database\\Seeders\\GuestSeeder
+php artisan migrate:fresh

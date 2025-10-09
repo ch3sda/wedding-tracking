@@ -4,28 +4,31 @@ namespace Database\Seeders;
 
 use Illuminate\Database\Seeder;
 use App\Models\Guest;
-use Faker\Factory as Faker;
 
 class GuestSeeder extends Seeder
 {
-    public function run()
+    /**
+     * Run the database seeds.
+     */
+    public function run(): void
     {
-        $faker = Faker::create();
+        // Path to your guest.txt file
+        $file = base_path('app/guest.txt');
 
-        for ($i = 1; $i <= 150; $i++) {
-            $moneyUSD = $faker->randomFloat(2, 0, 200); // USD between 0-200
-            $moneyKHR = $faker->numberBetween(0, 800000); // KHR between 0-800k
+        if (!file_exists($file)) {
+            $this->command->error("File guest.txt not found in /app folder!");
+            return;
+        }
 
-            // Attended if any money is entered or randomly true/false
-            $attended = $moneyUSD > 0 || $moneyKHR > 0 ? true : $faker->boolean(50);
+        // Read each line from guest.txt (skip empty lines)
+        $names = file($file, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES);
 
+        foreach ($names as $name) {
             Guest::create([
-                'name' => $faker->name,
-                'money_usd' => $moneyUSD,
-                'money_khr' => $moneyKHR,
-                'attended' => $attended,
-                'note' => $faker->optional()->sentence(6)
+                'name' => trim($name),
             ]);
         }
+
+        $this->command->info(count($names) . " guests imported from guest.txt!");
     }
 }
